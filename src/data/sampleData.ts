@@ -3,8 +3,11 @@ import type { TripData } from '../types/trip'
 const maps = (query: string) =>
   `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`
 
+const asset = (path: string) =>
+  `${import.meta.env.BASE_URL}${path.replace(/^\//, '')}`
+
 export const SAMPLE_TRIP: TripData = {
-  version: 7,
+  version: 8,
   title: '第一屆隻揪大會',
   titleEn: '希望唔係最後一屆 (finger crossed🤞🏻)',
   tagline: '友誼小船考驗行程如下',
@@ -356,8 +359,7 @@ export const SAMPLE_TRIP: TripData = {
       route: 'Matsudo → Narita → Hong Kong',
       mainPlan: '回程航班返香港',
       locationSummary: '松戶 → 成田',
-      coverImage:
-        'https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1200&q=80',
+      coverImage: asset('images/day4-flight.jpg'),
       notes:
         '建議約 13:55 到達成田第二航廈（起飛前約 3 小時）。交通方式同出發時間仍待確認，可喺下方編輯。',
       sections: [
