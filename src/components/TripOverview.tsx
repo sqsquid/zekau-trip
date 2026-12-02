@@ -37,8 +37,10 @@ export function TripOverview({ trip, updateTrip }: Props) {
               <div className="absolute bottom-5 left-5 right-5 flex items-end justify-between gap-4 sm:bottom-6 sm:left-6 sm:right-6">
                 <p className="max-w-[70%] text-sm leading-relaxed text-white/85">{day.mainPlan}</p>
                 <div className="text-right">
-                  <p className="text-[11px] text-white/65">Route</p>
-                  <p className="mt-0.5 text-sm font-medium text-white">{day.route.split('→')[0]?.trim()}</p>
+                  <p className="text-[11px] text-white/65">Day {day.id}</p>
+                  <p className="mt-0.5 text-lg font-semibold text-white">
+                    {day.date.slice(5).replace('-', '/')}
+                  </p>
                 </div>
               </div>
             </div>
