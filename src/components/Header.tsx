@@ -9,7 +9,7 @@ interface Props {
 }
 
 const tabs = [
-  { href: '#itinerary', label: '行程', count: 4 },
+  { href: '#overview', label: '行程', count: 4 },
   { href: '#map', label: '地圖', count: 1 },
   { href: '#food', label: '美食', count: 6 },
   { href: '#souvenirs', label: '手信', count: 8 },

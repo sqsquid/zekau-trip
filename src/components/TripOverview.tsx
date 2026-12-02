@@ -1,4 +1,5 @@
 import { ArrowUpRight, Building2, CarFront, PlaneTakeoff } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import type { TripData, TripUpdater } from '../types/trip'
 import { StatusBadge, nextStatus } from './StatusBadge'
 
@@ -8,47 +9,121 @@ interface Props {
 }
 
 export function TripOverview({ trip, updateTrip }: Props) {
+  const scrollerRef = useRef<HTMLDivElement>(null)
+  const [active, setActive] = useState(0)
+
+  useEffect(() => {
+    const scroller = scrollerRef.current
+    if (!scroller) return
+
+    const updateActive = () => {
+      const slides = [...scroller.querySelectorAll<HTMLElement>('[data-day-slide]')]
+      if (!slides.length) return
+      const center = scroller.scrollLeft + scroller.clientWidth / 2
+      let best = 0
+      let bestDist = Number.POSITIVE_INFINITY
+      slides.forEach((slide, index) => {
+        const slideCenter = slide.offsetLeft + slide.offsetWidth / 2
+        const dist = Math.abs(slideCenter - center)
+        if (dist < bestDist) {
+          bestDist = dist
+          best = index
+        }
+      })
+      setActive(best)
+    }
+
+    updateActive()
+    scroller.addEventListener('scroll', updateActive, { passive: true })
+    window.addEventListener('resize', updateActive)
+    return () => {
+      scroller.removeEventListener('scroll', updateActive)
+      window.removeEventListener('resize', updateActive)
+    }
+  }, [trip.days.length])
+
+  const goTo = (index: number) => {
+    const scroller = scrollerRef.current
+    if (!scroller) return
+    const slide = scroller.querySelectorAll<HTMLElement>('[data-day-slide]')[index]
+    slide?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' })
+    setActive(index)
+  }
+
   return (
-    <section id="overview" className="page-frame scroll-mt-8">
-      <div className="mt-8 w-full min-w-0 space-y-5">
-        {trip.days.map((day, index) => (
-          <a
-            key={day.id}
-            href={`#day-${day.id}`}
-            className={`photo-card group relative block w-full max-w-full animate-fade-up stagger-${index + 1}`}
-          >
-            <div className="photo-card-media aspect-[4/5] sm:aspect-[16/11]">
-              <img src={day.coverImage} alt="" loading={index === 0 ? 'eager' : 'lazy'} />
-              <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/15 to-black/70" />
+    <section id="overview" className="scroll-mt-8">
+      <div className="page-frame mt-8 w-full min-w-0">
+        <div
+          ref={scrollerRef}
+          className="flex w-full snap-x snap-mandatory gap-3 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          style={{ WebkitOverflowScrolling: 'touch' }}
+          aria-label="行程日子輪播"
+        >
+          {trip.days.map((day, index) => (
+            <a
+              key={day.id}
+              href={`#day-${day.id}`}
+              data-day-slide
+              className="photo-card group relative block w-full min-w-full shrink-0 snap-center animate-fade-up"
+              style={{ animationDelay: `${index * 0.06}s` }}
+            >
+              <div className="photo-card-media aspect-[4/5] sm:aspect-[16/11]">
+                <img src={day.coverImage} alt="" loading={index === 0 ? 'eager' : 'lazy'} />
+                <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/15 to-black/70" />
 
-              <div className="absolute left-5 right-14 top-5 sm:left-6 sm:top-6">
-                <h3 className="font-display text-[1.35rem] font-semibold uppercase leading-tight tracking-[0.04em] text-white sm:text-[1.6rem]">
-                  {day.locationSummary}
-                </h3>
-                <p className="mt-2 text-sm text-white/80">
-                  Day {day.id} · {day.date.slice(5).replace('-', '/')} · {day.weekday}
-                </p>
-              </div>
-
-              <span className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur-md transition group-hover:bg-white group-hover:text-black">
-                <ArrowUpRight className="h-4 w-4" strokeWidth={1.75} />
-              </span>
-
-              <div className="absolute bottom-5 left-5 right-5 flex items-end justify-between gap-4 sm:bottom-6 sm:left-6 sm:right-6">
-                <p className="max-w-[70%] text-sm leading-relaxed text-white/85">{day.mainPlan}</p>
-                <div className="text-right">
-                  <p className="text-[11px] text-white/65">Day {day.id}</p>
-                  <p className="mt-0.5 text-lg font-semibold text-white">
-                    {day.date.slice(5).replace('-', '/')}
+                <div className="absolute left-5 right-14 top-5 sm:left-6 sm:top-6">
+                  <h3 className="font-display text-[1.35rem] font-semibold uppercase leading-tight tracking-[0.04em] text-white sm:text-[1.6rem]">
+                    {day.locationSummary}
+                  </h3>
+                  <p className="mt-2 text-sm text-white/80">
+                    Day {day.id} · {day.date.slice(5).replace('-', '/')} · {day.weekday}
                   </p>
                 </div>
+
+                <span className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur-md transition group-hover:bg-white group-hover:text-black">
+                  <ArrowUpRight className="h-4 w-4" strokeWidth={1.75} />
+                </span>
+
+                <div className="absolute bottom-5 left-5 right-5 flex items-end justify-between gap-4 sm:bottom-6 sm:left-6 sm:right-6">
+                  <p className="max-w-[70%] text-sm leading-relaxed text-white/85">
+                    {day.mainPlan}
+                  </p>
+                  <div className="text-right">
+                    <p className="text-[11px] text-white/65">Day {day.id}</p>
+                    <p className="mt-0.5 text-lg font-semibold text-white">
+                      {day.date.slice(5).replace('-', '/')}
+                    </p>
+                  </div>
+                </div>
               </div>
-            </div>
-          </a>
-        ))}
+            </a>
+          ))}
+        </div>
+
+        <div
+          className="mt-4 flex items-center justify-center gap-2"
+          role="tablist"
+          aria-label="行程頁碼"
+        >
+          {trip.days.map((day, index) => (
+            <button
+              key={day.id}
+              type="button"
+              role="tab"
+              aria-selected={active === index}
+              aria-label={`Day ${day.id}`}
+              onClick={() => goTo(index)}
+              className={`h-2 rounded-full transition-all duration-300 ${
+                active === index
+                  ? 'w-6 bg-white'
+                  : 'w-2 bg-white/30 hover:bg-white/55'
+              }`}
+            />
+          ))}
+        </div>
       </div>
 
-      <div className="mt-8 grid gap-3 sm:grid-cols-3">
+      <div className="page-frame mt-8 grid gap-3 sm:grid-cols-3">
         <article className="rounded-[18px] bg-panel p-5">
           <div className="mb-4 flex items-center gap-2 text-ink-300">
             <Building2 className="h-4 w-4" strokeWidth={1.75} />
