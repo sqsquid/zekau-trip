@@ -56,9 +56,9 @@ export function PasswordGate({ children, expectedHash }: Props) {
     <div className="flex min-h-dvh items-center justify-center bg-void px-4 py-10">
       <div className="w-full max-w-md overflow-hidden rounded-[24px] bg-panel">
         <div className="border-b border-line px-6 py-8">
-          <p className="text-sm text-ink-400">Hello, 隻秋</p>
+          <p className="text-sm text-ink-400">Hello, 隻揪</p>
           <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight text-white">
-            第一屆隻秋大會
+            第一屆隻揪大會
           </h1>
           <p className="mt-2 text-sm text-ink-400">希望唔係最後一屆 (finger crossed🤞🏻)</p>
         </div>

@@ -4,8 +4,8 @@ const maps = (query: string) =>
   `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`
 
 export const SAMPLE_TRIP: TripData = {
-  version: 6,
-  title: '第一屆隻秋大會',
+  version: 7,
+  title: '第一屆隻揪大會',
   titleEn: '希望唔係最後一屆 (finger crossed🤞🏻)',
   tagline: '友誼小船考驗行程如下',
   dates: '2026年12月9日–12日',

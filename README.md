@@ -1,4 +1,4 @@
-# 第一屆隻秋大會 — Dark Trip Board
+# 第一屆隻揪大會 — Dark Trip Board
 
 Dark-mode restyle of the Japan trip itinerary board (Gunma & Tokyo, 9–12 Dec 2026).
 

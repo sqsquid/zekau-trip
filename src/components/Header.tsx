@@ -20,7 +20,7 @@ export function Header({ trip, saving }: Props) {
       <div className="mx-auto max-w-xl lg:max-w-3xl">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="text-[15px] font-light text-ink-300">Hello, 隻秋</p>
+            <p className="text-[15px] font-light text-ink-300">Hello, 隻揪</p>
             <h1 className="mt-2 max-w-[16ch] font-display text-[2rem] font-semibold leading-[1.15] tracking-tight text-white sm:text-[2.35rem]">
               {trip.title}
             </h1>

@@ -19,7 +19,7 @@ function TripApp() {
         <div className="rounded-[24px] bg-panel px-6 py-8 text-center">
           <div className="mx-auto mb-3 h-8 w-8 animate-pulse rounded-full bg-panel-2" />
           <p className="font-display text-lg text-white">載入行程中…</p>
-          <p className="mt-1 text-sm text-ink-400">第一屆隻秋大會</p>
+          <p className="mt-1 text-sm text-ink-400">第一屆隻揪大會</p>
         </div>
       </div>
     )
