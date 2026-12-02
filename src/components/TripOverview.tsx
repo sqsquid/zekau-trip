@@ -9,13 +9,13 @@ interface Props {
 
 export function TripOverview({ trip, updateTrip }: Props) {
   return (
-    <section id="overview" className="mx-auto max-w-xl scroll-mt-8 px-5 sm:px-8 lg:max-w-3xl lg:px-10">
-      <div className="mt-8 space-y-5">
+    <section id="overview" className="page-frame scroll-mt-8">
+      <div className="mt-8 w-full min-w-0 space-y-5">
         {trip.days.map((day, index) => (
           <a
             key={day.id}
             href={`#day-${day.id}`}
-            className={`photo-card group relative block animate-fade-up stagger-${index + 1}`}
+            className={`photo-card group relative block w-full max-w-full animate-fade-up stagger-${index + 1}`}
           >
             <div className="photo-card-media aspect-[4/5] sm:aspect-[16/11]">
               <img src={day.coverImage} alt="" loading={index === 0 ? 'eager' : 'lazy'} />

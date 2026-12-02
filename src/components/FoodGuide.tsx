@@ -17,7 +17,7 @@ export function FoodGuide({ trip, updateTrip }: Props) {
   }
 
   return (
-    <section id="food" className="mx-auto mt-16 max-w-xl scroll-mt-24 px-5 sm:px-8 lg:max-w-3xl lg:px-10">
+    <section id="food" className="page-frame mt-16 scroll-mt-24">
       <SectionHeading
         eyebrow="Shima Onsen Food"
         title="四万温泉美食指南"

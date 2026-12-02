@@ -21,14 +21,16 @@ export function Header({ trip, saving }: Props) {
 
   return (
     <>
-      <header className="relative isolate px-5 pb-2 pt-6 sm:px-8 lg:px-10">
-        <div className="mx-auto max-w-xl lg:max-w-3xl">
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <h1 className="max-w-[16ch] font-display text-[2rem] font-semibold leading-[1.15] tracking-tight text-white sm:text-[2.35rem]">
+      <header className="relative isolate w-full pt-6 pb-2">
+        <div className="page-frame">
+          <div className="flex w-full min-w-0 items-start justify-between gap-3">
+            <div className="min-w-0 flex-1">
+              <h1 className="break-words font-display text-[1.75rem] font-semibold leading-[1.15] tracking-tight text-white sm:text-[2.35rem]">
                 {trip.title}
               </h1>
-              <p className="mt-3 text-sm text-ink-300 sm:text-[15px]">{trip.titleEn}</p>
+              <p className="mt-3 break-words text-sm text-ink-300 sm:text-[15px]">
+                {trip.titleEn}
+              </p>
               <p className="mt-3 text-xs tracking-wide text-ink-500">{trip.dateRange}</p>
             </div>
 
@@ -43,15 +45,15 @@ export function Header({ trip, saving }: Props) {
             </button>
           </div>
 
-          <div className="mt-8 flex items-center gap-3 border-b border-white/25 pb-3">
+          <div className="mt-8 flex w-full min-w-0 items-center gap-3 border-b border-white/25 pb-3">
             <Search className="h-4 w-4 shrink-0 text-white" strokeWidth={1.75} />
-            <div className="min-w-0 flex-1 text-sm text-ink-400">
+            <div className="min-w-0 flex-1 truncate text-sm text-ink-400">
               {saving ? '儲存中…' : 'Search days, food, places'}
             </div>
             <SlidersHorizontal className="h-4 w-4 shrink-0 text-white" strokeWidth={1.75} />
           </div>
 
-          <nav className="mt-6 flex gap-6 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <nav className="mt-6 -mx-1 flex w-[calc(100%+0.5rem)] gap-6 overflow-x-auto px-1 pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {tabs.map((tab, index) => (
               <a
                 key={tab.href}

@@ -31,17 +31,27 @@
   --color-stone-line: #2c2c2c;
 }
 
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
 html {
   scroll-behavior: smooth;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 body {
   margin: 0;
+  width: 100%;
+  max-width: 100%;
   min-height: 100dvh;
+  overflow-x: clip;
   font-family: var(--font-sans);
   color: var(--color-ink-100);
   background: var(--color-void);
@@ -49,7 +59,39 @@ body {
 }
 
 #root {
+  width: 100%;
+  max-width: 100%;
   min-height: 100dvh;
+  overflow-x: clip;
+}
+
+.app-shell {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+.page-frame {
+  width: 100%;
+  max-width: 36rem;
+  margin-inline: auto;
+  padding-inline: max(1rem, env(safe-area-inset-left))
+    max(1rem, env(safe-area-inset-right));
+}
+
+@media (min-width: 640px) {
+  .page-frame {
+    padding-inline: max(2rem, env(safe-area-inset-left))
+      max(2rem, env(safe-area-inset-right));
+  }
+}
+
+@media (min-width: 1024px) {
+  .page-frame {
+    max-width: 48rem;
+    padding-inline: max(2.5rem, env(safe-area-inset-left))
+      max(2.5rem, env(safe-area-inset-right));
+  }
 }
 
 h1,
@@ -157,6 +199,8 @@ h4,
 }
 
 .photo-card {
+  width: 100%;
+  max-width: 100%;
   border-radius: 18px;
   overflow: hidden;
   background: #141414;

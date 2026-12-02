@@ -32,10 +32,7 @@ export function SouvenirChecklist({ trip, updateTrip }: Props) {
   const boughtCount = trip.souvenirs.filter((s) => trip.souvenirsBought[s.id]).length
 
   return (
-    <section
-      id="souvenirs"
-      className="mx-auto mt-16 max-w-xl scroll-mt-24 px-5 sm:px-8 lg:max-w-3xl lg:px-10"
-    >
+    <section id="souvenirs" className="page-frame mt-16 scroll-mt-24">
       <SectionHeading
         eyebrow="Souvenir Checklist"
         title="四万温泉手信清單"

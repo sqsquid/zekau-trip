@@ -44,20 +44,17 @@ function TripApp() {
   }
 
   return (
-    <div className="bg-void pb-28 md:pb-16">
+    <div className="app-shell bg-void pb-28 md:pb-16">
       <Header trip={data} saving={saving} />
       <TripOverview trip={data} updateTrip={updateTrip} />
 
-      <section
-        id="itinerary"
-        className="mx-auto mt-16 max-w-xl scroll-mt-24 px-5 sm:px-8 lg:max-w-3xl lg:px-10"
-      >
+      <section id="itinerary" className="page-frame mt-16 scroll-mt-24">
         <SectionHeading
           eyebrow="Detailed Itinerary"
           title="詳細行程"
           description="展開每日卡片，可編輯活動、新增刪除、調換次序，同埋標示確認狀態。"
         />
-        <div className="space-y-5">
+        <div className="w-full min-w-0 space-y-5">
           {data.days.map((day, index) => (
             <DayCard
               key={day.id}
@@ -74,7 +71,7 @@ function TripApp() {
       <SouvenirChecklist trip={data} updateTrip={updateTrip} />
       <ImportantInfo trip={data} updateTrip={updateTrip} />
 
-      <footer className="mt-16 border-t border-line py-10 text-center">
+      <footer className="page-frame mt-16 border-t border-line py-10 text-center">
         <p className="font-display text-lg text-white">{data.title}</p>
         <p className="mt-1 text-sm text-ink-400">{data.dateRange}</p>
         <p className="mt-3 text-xs text-ink-500">

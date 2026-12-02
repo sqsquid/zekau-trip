@@ -133,10 +133,7 @@ export function InteractiveMap({ trip, updateTrip }: Props) {
   }
 
   return (
-    <section
-      id="map"
-      className="mx-auto mt-16 max-w-xl scroll-mt-24 px-5 sm:px-8 lg:max-w-3xl lg:px-10"
-    >
+    <section id="map" className="page-frame mt-16 scroll-mt-24">
       <SectionHeading
         eyebrow="Interactive Map"
         title="互動地圖"

@@ -60,7 +60,7 @@ export function SideMenu({ open, onClose, trip }: Props) {
         role="dialog"
         aria-modal="true"
         aria-label="導覽選單"
-        className={`absolute bottom-3 left-3 top-3 flex w-[min(20.5rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-[28px] border border-white/10 bg-panel shadow-[0_24px_80px_rgb(0_0_0_/_0.55)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        className={`absolute bottom-3 left-3 top-3 flex w-[min(20.5rem,calc(100%-1.5rem))] max-w-[calc(100%-1.5rem)] flex-col overflow-hidden rounded-[28px] border border-white/10 bg-panel shadow-[0_24px_80px_rgb(0_0_0_/_0.55)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           open ? 'translate-x-0' : '-translate-x-[110%]'
         }`}
       >

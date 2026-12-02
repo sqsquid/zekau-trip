@@ -39,10 +39,10 @@ export function MobileNav() {
 
   return (
     <nav
-      className="fixed inset-x-0 bottom-5 z-40 flex justify-center px-4 pointer-events-none"
+      className="pointer-events-none fixed inset-x-0 bottom-5 z-40 flex w-full max-w-full justify-center px-4"
       aria-label="主要導覽"
     >
-      <ul className="glass-nav pointer-events-auto flex items-center gap-1 rounded-full px-2 py-2">
+      <ul className="glass-nav pointer-events-auto flex max-w-full items-center gap-1 rounded-full px-2 py-2">
         {items.map(({ href, id, icon: Icon, label }) => {
           const isActive = active === id
           return (

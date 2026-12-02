@@ -11,10 +11,7 @@ interface Props {
 
 export function ImportantInfo({ trip, updateTrip }: Props) {
   return (
-    <section
-      id="info"
-      className="mx-auto mt-16 max-w-xl scroll-mt-24 px-5 sm:px-8 lg:max-w-3xl lg:px-10"
-    >
+    <section id="info" className="page-frame mt-16 scroll-mt-24">
       <SectionHeading
         eyebrow="Important Information"
         title="重要資訊"

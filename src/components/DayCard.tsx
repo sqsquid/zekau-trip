@@ -227,7 +227,10 @@ export function DayCard({ day, updateTrip, defaultOpen = false }: Props) {
   )
 
   return (
-    <article id={`day-${day.id}`} className="scroll-mt-24 overflow-hidden rounded-[18px] bg-panel">
+    <article
+      id={`day-${day.id}`}
+      className="scroll-mt-24 w-full max-w-full overflow-hidden rounded-[18px] bg-panel"
+    >
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
