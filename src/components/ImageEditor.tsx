@@ -1,6 +1,7 @@
 import { Check, ImagePlus, Images, X } from 'lucide-react'
 import { useEffect, useRef, useState, type ChangeEvent, type MouseEvent } from 'react'
 import { createPortal } from 'react-dom'
+import { isSupabaseConfigured, uploadTripImage } from '../lib/supabase'
 
 interface Props {
   imageUrl: string
@@ -12,6 +13,7 @@ export function ImageEditor({ imageUrl, onSave, className = '' }: Props) {
   const [open, setOpen] = useState(false)
   const [draft, setDraft] = useState(imageUrl)
   const [error, setError] = useState<string | null>(null)
+  const [uploading, setUploading] = useState(false)
   const fileRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
@@ -62,11 +64,10 @@ export function ImageEditor({ imageUrl, onSave, className = '' }: Props) {
     event?.preventDefault()
     event?.stopPropagation()
     setError(null)
-    // No capture attribute → mobile browsers open the photo library / file picker.
     fileRef.current?.click()
   }
 
-  const onPickFile = (event: ChangeEvent<HTMLInputElement>) => {
+  const onPickFile = async (event: ChangeEvent<HTMLInputElement>) => {
     event.stopPropagation()
     const file = event.target.files?.[0]
     if (!file) return
@@ -74,25 +75,48 @@ export function ImageEditor({ imageUrl, onSave, className = '' }: Props) {
       setError('請選擇圖片檔案。')
       return
     }
-    if (file.size > 1.5 * 1024 * 1024) {
-      setError('圖片太大（上限約 1.5MB），請壓縮後再試，或改用圖片網址。')
+
+    const maxBytes = isSupabaseConfigured ? 5 * 1024 * 1024 : 1.5 * 1024 * 1024
+    if (file.size > maxBytes) {
+      setError(
+        isSupabaseConfigured
+          ? '圖片太大（上限約 5MB），請壓縮後再試。'
+          : '圖片太大（上限約 1.5MB），請壓縮後再試，或改用圖片網址。',
+      )
       return
     }
-    const reader = new FileReader()
-    reader.onload = () => {
-      const result = String(reader.result || '')
-      if (!result) {
-        setError('無法讀取圖片。')
-        return
-      }
-      setDraft(result)
-      onSave(result)
-      setOpen(false)
+
+    try {
+      setUploading(true)
       setError(null)
+
+      if (isSupabaseConfigured) {
+        const publicUrl = await uploadTripImage(file)
+        setDraft(publicUrl)
+        onSave(publicUrl)
+        setOpen(false)
+      } else {
+        const result = await new Promise<string>((resolve, reject) => {
+          const reader = new FileReader()
+          reader.onload = () => resolve(String(reader.result || ''))
+          reader.onerror = () => reject(new Error('讀取圖片失敗。'))
+          reader.readAsDataURL(file)
+        })
+        if (!result) {
+          setError('無法讀取圖片。')
+          return
+        }
+        setDraft(result)
+        onSave(result)
+        setOpen(false)
+      }
+    } catch (err) {
+      const message = err instanceof Error ? err.message : '上載失敗，請稍後再試。'
+      setError(message)
+    } finally {
+      setUploading(false)
+      event.target.value = ''
     }
-    reader.onerror = () => setError('讀取圖片失敗。')
-    reader.readAsDataURL(file)
-    event.target.value = ''
   }
 
   return (
@@ -106,7 +130,6 @@ export function ImageEditor({ imageUrl, onSave, className = '' }: Props) {
         <ImagePlus className="h-4 w-4" strokeWidth={1.75} />
       </button>
 
-      {/* Keep input mounted so album picker can open from the modal */}
       <input
         ref={fileRef}
         type="file"
@@ -151,15 +174,20 @@ export function ImageEditor({ imageUrl, onSave, className = '' }: Props) {
                   <button
                     type="button"
                     onClick={openAlbum}
-                    className="flex w-full items-center gap-3 rounded-2xl bg-white px-4 py-3.5 text-left text-black transition hover:bg-ink-100"
+                    disabled={uploading}
+                    className="flex w-full items-center gap-3 rounded-2xl bg-white px-4 py-3.5 text-left text-black transition hover:bg-ink-100 disabled:opacity-60"
                   >
                     <span className="flex h-10 w-10 items-center justify-center rounded-full bg-black/8">
                       <Images className="h-5 w-5" strokeWidth={1.75} />
                     </span>
                     <span>
-                      <span className="block text-sm font-semibold">上載相片</span>
+                      <span className="block text-sm font-semibold">
+                        {uploading ? '上載中…' : '上載相片'}
+                      </span>
                       <span className="mt-0.5 block text-xs text-black/55">
-                        從相簿選擇圖片
+                        {isSupabaseConfigured
+                          ? '從相簿選擇，會儲存到雲端'
+                          : '從相簿選擇圖片'}
                       </span>
                     </span>
                   </button>
@@ -184,7 +212,8 @@ export function ImageEditor({ imageUrl, onSave, className = '' }: Props) {
                     <button
                       type="button"
                       onClick={saveUrl}
-                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-panel-2 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-ink-700"
+                      disabled={uploading}
+                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-panel-2 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-ink-700 disabled:opacity-60"
                     >
                       <Check className="h-4 w-4" strokeWidth={1.75} />
                       儲存網址
