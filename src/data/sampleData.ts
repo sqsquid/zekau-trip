@@ -7,7 +7,7 @@ const asset = (path: string) =>
   `${import.meta.env.BASE_URL}${path.replace(/^\//, '')}`
 
 export const SAMPLE_TRIP: TripData = {
-  version: 8,
+  version: 9,
   title: '第一屆隻揪大會',
   titleEn: '希望唔係最後一屆 (finger crossed🤞🏻)',
   tagline: '友誼小船考驗行程如下',
@@ -137,8 +137,7 @@ export const SAMPLE_TRIP: TripData = {
       route: 'Shima Onsen — Nature, Culture, Food & Souvenirs',
       mainPlan: '自然、溫泉街、美食同手信',
       locationSummary: '四万温泉',
-      coverImage:
-        'https://images.unsplash.com/photo-1545569341-9eb8b30979d9?auto=format&fit=crop&w=1200&q=80',
+      coverImage: asset('images/day2-shima-onsen.jpg'),
       notes:
         '今日重心係四万温泉周圍嘅自然同老街。商店營業時間同季節供應請現場確認；未核實資料已標示「待確認」。',
       sections: [
