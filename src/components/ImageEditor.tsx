@@ -1,5 +1,6 @@
-import { Check, ImagePlus, X } from 'lucide-react'
-import { useRef, useState, type ChangeEvent, type MouseEvent } from 'react'
+import { Check, ImagePlus, Images, X } from 'lucide-react'
+import { useEffect, useRef, useState, type ChangeEvent, type MouseEvent } from 'react'
+import { createPortal } from 'react-dom'
 
 interface Props {
   imageUrl: string
@@ -12,6 +13,23 @@ export function ImageEditor({ imageUrl, onSave, className = '' }: Props) {
   const [draft, setDraft] = useState(imageUrl)
   const [error, setError] = useState<string | null>(null)
   const fileRef = useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    if (!open) return
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setOpen(false)
+        setError(null)
+      }
+    }
+    document.addEventListener('keydown', onKey)
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.body.style.overflow = prev
+    }
+  }, [open])
 
   const openEditor = (event: MouseEvent) => {
     event.preventDefault()
@@ -38,6 +56,14 @@ export function ImageEditor({ imageUrl, onSave, className = '' }: Props) {
     }
     onSave(next)
     setOpen(false)
+  }
+
+  const openAlbum = (event?: MouseEvent) => {
+    event?.preventDefault()
+    event?.stopPropagation()
+    setError(null)
+    // No capture attribute → mobile browsers open the photo library / file picker.
+    fileRef.current?.click()
   }
 
   const onPickFile = (event: ChangeEvent<HTMLInputElement>) => {
@@ -80,55 +106,103 @@ export function ImageEditor({ imageUrl, onSave, className = '' }: Props) {
         <ImagePlus className="h-4 w-4" strokeWidth={1.75} />
       </button>
 
-      {open ? (
-        <div className="absolute inset-x-3 top-14 z-20 rounded-2xl border border-line bg-panel p-3 shadow-[0_12px_32px_rgb(0_0_0_/_0.45)]">
-          <p className="mb-2 text-xs font-medium text-ink-300">更換圖片</p>
-          <input
-            value={draft.startsWith('data:') ? '' : draft}
-            onChange={(e) => setDraft(e.target.value)}
-            placeholder="貼上圖片網址（https://…）"
-            className="w-full rounded-xl border border-line bg-panel-2 px-2.5 py-2 text-xs text-white outline-none ring-white/20 focus:ring-2"
-          />
-          {draft.startsWith('data:') ? (
-            <p className="mt-1 text-[11px] text-ink-500">目前使用本機上傳圖片。</p>
-          ) : null}
-          {error ? <p className="mt-1 text-[11px] text-warn">{error}</p> : null}
-          <div className="mt-2 flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={saveUrl}
-              className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1.5 text-[11px] font-medium text-black"
-            >
-              <Check className="h-3 w-3" strokeWidth={1.75} />
-              儲存網址
-            </button>
-            <button
-              type="button"
-              onClick={() => fileRef.current?.click()}
-              className="inline-flex items-center gap-1 rounded-full border border-line bg-panel-2 px-2.5 py-1.5 text-[11px] font-medium text-ink-100"
-            >
-              <ImagePlus className="h-3 w-3" strokeWidth={1.75} />
-              上載相片
-            </button>
-            <button
-              type="button"
+      {/* Keep input mounted so album picker can open from the modal */}
+      <input
+        ref={fileRef}
+        type="file"
+        accept="image/*"
+        className="hidden"
+        onChange={onPickFile}
+      />
+
+      {open
+        ? createPortal(
+            <div
+              className="fixed inset-0 z-[80] flex items-end justify-center bg-black/65 p-4 sm:items-center"
+              role="dialog"
+              aria-modal="true"
+              aria-label="更換圖片"
               onClick={close}
-              className="inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-[11px] text-ink-400"
             >
-              <X className="h-3 w-3" strokeWidth={1.75} />
-              取消
-            </button>
-          </div>
-          <input
-            ref={fileRef}
-            type="file"
-            accept="image/*"
-            capture="environment"
-            className="hidden"
-            onChange={onPickFile}
-          />
-        </div>
-      ) : null}
+              <div
+                className="w-full max-w-md overflow-hidden rounded-[24px] border border-white/10 bg-panel shadow-[0_24px_80px_rgb(0_0_0_/_0.55)]"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="flex items-start justify-between gap-3 border-b border-white/10 px-5 py-4">
+                  <div>
+                    <p className="text-[11px] uppercase tracking-[0.18em] text-ink-500">
+                      Change image
+                    </p>
+                    <h3 className="mt-1 font-display text-lg font-semibold text-white">
+                      更換圖片
+                    </h3>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={close}
+                    aria-label="關閉"
+                    className="flex h-9 w-9 items-center justify-center rounded-full bg-panel-2 text-white"
+                  >
+                    <X className="h-4 w-4" strokeWidth={1.75} />
+                  </button>
+                </div>
+
+                <div className="space-y-4 px-5 py-5">
+                  <button
+                    type="button"
+                    onClick={openAlbum}
+                    className="flex w-full items-center gap-3 rounded-2xl bg-white px-4 py-3.5 text-left text-black transition hover:bg-ink-100"
+                  >
+                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-black/8">
+                      <Images className="h-5 w-5" strokeWidth={1.75} />
+                    </span>
+                    <span>
+                      <span className="block text-sm font-semibold">上載相片</span>
+                      <span className="mt-0.5 block text-xs text-black/55">
+                        從相簿選擇圖片
+                      </span>
+                    </span>
+                  </button>
+
+                  <div className="border-t border-white/10 pt-4">
+                    <p className="mb-2 text-[11px] font-medium uppercase tracking-wider text-ink-500">
+                      或貼上圖片網址
+                    </p>
+                    <input
+                      value={draft.startsWith('data:') ? '' : draft}
+                      onChange={(e) => setDraft(e.target.value)}
+                      placeholder="https://…"
+                      className="w-full rounded-2xl border border-line bg-panel-2 px-3 py-2.5 text-sm text-white outline-none ring-white/20 focus:ring-2"
+                    />
+                    {draft.startsWith('data:') ? (
+                      <p className="mt-2 text-[11px] text-ink-500">目前使用本機上傳圖片。</p>
+                    ) : null}
+                    {error ? <p className="mt-2 text-[11px] text-warn">{error}</p> : null}
+                  </div>
+
+                  <div className="flex gap-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={saveUrl}
+                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-panel-2 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-ink-700"
+                    >
+                      <Check className="h-4 w-4" strokeWidth={1.75} />
+                      儲存網址
+                    </button>
+                    <button
+                      type="button"
+                      onClick={close}
+                      className="inline-flex items-center justify-center rounded-full px-4 py-2.5 text-sm text-ink-400 transition hover:text-white"
+                    >
+                      取消
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>,
+            document.body,
+          )
+        : null}
     </div>
   )
 }
